@@ -1,4 +1,4 @@
-As of 6.3.0, JDBC driver added support for sql_variant datatype. Sql_variant is also supported with using features such as TVP and Bulkcopy with some limitations mentioned later on this page. Please pay attention that not all datatypes can be stored in sql_variant datatype. For a list of supported data types with sql_variant, check [msdn](https://docs.microsoft.com/en-us/sql/t-sql/data-types/sql-variant-transact-sql) documentation. 
+As of 6.3.0, JDBC driver added support for sql_variant datatype. Sql_variant is also supported with using features such as TVP and Bulkcopy with some limitations mentioned later on this page. Please pay attention that not all datatypes can be stored in sql_variant datatype. For a list of supported data types with sql_variant, please check [msdn](https://docs.microsoft.com/en-us/sql/t-sql/data-types/sql-variant-transact-sql) documentation. 
 ###  Populating and retrieving a table:
 Assuming one has table with sql_variant column as:
 
