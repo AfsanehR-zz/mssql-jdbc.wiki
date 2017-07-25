@@ -1,4 +1,6 @@
-As of 6.3.0 JDBC driver added support for sql_variant datatype. Assuming one has table with sql_variant column as:
+As of 6.3.0 JDBC driver added support for sql_variant datatype. sql_variant is also supported in with using features such as TVP and  
+# Populating and retrieving a table:
+Assuming one has table with sql_variant column as:
 
 `CREATE TABLE sampleTable (col1 sql_variant)`
 
@@ -24,7 +26,23 @@ For reading values from table, you can use the respective getter, if you know th
 `rs.next();`             
 `rs.getInt(1); //or rs.getString(1); or rs.getObject(1);`
 
+# Using stored procedures with sql_variant:   
+Having a stored procedure such as:     
+`String sql = "CREATE PROCEDURE " + inputProc + " @p0 sql_variant OUTPUT AS SELECT TOP 1 @p0=col1 FROM sampleTable ";` 
+    
+You need to register the output parameters:     
+`CallableStatement cs = con.prepareCall(" {call " + inputProc + " (?) }");`           
+`cs.registerOutParameter(1, microsoft.sql.Types.SQL_VARIANT);`           
+` cs.execute();`
 
-Limitations of sql_variant datatype:
+# Limitations of sql_variant:
+1- If we are using TVP to populate a table with a datetime/smalldatetime value stored in sql_variant, calling getDateTime()/getSmallDateTime on resultset does not work and throws the following exception:     
+   `Java.lang.String cannot be cast to java.sql.Timestamp`
 
+Workaround: use getString() or getObject() instead.     
+2- If we are using TVP to populate a table with a date value stored in sql_variant, calling getDate() on resultset does not work and throws the following exception:     
+   `Java.lang.String cannot be cast to java.sql.Timestamp`
 
+Workaround: use .getString() or getObject() instead.
+
+3- Using TVP to populate a table and sending null value in sql_variant is not supported and throws exception.
