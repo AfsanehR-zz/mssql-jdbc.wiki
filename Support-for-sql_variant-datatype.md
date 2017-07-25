@@ -1,7 +1,11 @@
 As of 6.3.0, JDBC driver added support for sql_variant datatype. Sql_variant is also supported with using features such as TVP and Bulkcopy with some limitations mentioned later on this page. Please pay attention that not all datatypes can be stored in sql_variant datatype. For a list of supported data types with sql_variant, please check [msdn](https://docs.microsoft.com/en-us/sql/t-sql/data-types/sql-variant-transact-sql) documentation. 
 ###  Populating and retrieving a table:
 Assuming one has table with sql_variant column as:
-java```CREATE TABLE sampleTable (col1 sql_variant)```    
+
+```
+CREATE TABLE sampleTable (col1 sql_variant)  
+```   
+
 A sample script to insert values using statement:
 ```
 Statement stmt = connection.createStatement();        
@@ -22,7 +26,7 @@ pstmt.setInt (1, 1);
 pstmt.execute();
 ```
 
-For reading values from table, you can use the respective getter, if you know the underlying or `getObject()` or `getString` methods:    
+For reading values from table, you can use the respective getter, if you know the underlying or `getObject()` or `getString()` methods:    
 
 ```
 SQLServerResultSet rs = (SQLServerResultSet) stmt.executeQuery("select * from sampleTable ");   
