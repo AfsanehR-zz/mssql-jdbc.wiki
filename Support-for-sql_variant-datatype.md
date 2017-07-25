@@ -1,5 +1,5 @@
 As of 6.3.0, JDBC driver added support for sql_variant datatype. Sql_variant is also supported with using features such as TVP and Bulkcopy with some limitations mentioned later on this page. Please pay attention that not all datatypes can be stored in sql_variant datatype. For a list of supported data types with sql_variant, check [msdn](https://docs.microsoft.com/en-us/sql/t-sql/data-types/sql-variant-transact-sql) documentation. 
-# Populating and retrieving a table:
+###  Populating and retrieving a table:
 Assuming one has table with sql_variant column as:
 
 `CREATE TABLE sampleTable (col1 sql_variant)`
@@ -26,7 +26,7 @@ For reading values from table, you can use the respective getter, if you know th
 `rs.next();`             
 `rs.getInt(1); //or rs.getString(1); or rs.getObject(1);`
 
-# Using stored procedures with sql_variant:   
+### Using stored procedures with sql_variant:   
 Having a stored procedure such as:     
 `String sql = "CREATE PROCEDURE " + inputProc + " @p0 sql_variant OUTPUT AS SELECT TOP 1 @p0=col1 FROM sampleTable ";` 
     
@@ -35,7 +35,7 @@ You need to register the output parameters:
 `cs.registerOutParameter(1, microsoft.sql.Types.SQL_VARIANT);`           
 ` cs.execute();`
 
-# Limitations of sql_variant:
+### Limitations of sql_variant:
 1- If we are using TVP to populate a table with a datetime/smalldatetime value stored in sql_variant, calling getDateTime()/getSmallDateTime on resultset does not work and throws the following exception:     
    `Java.lang.String cannot be cast to java.sql.Timestamp`
 
