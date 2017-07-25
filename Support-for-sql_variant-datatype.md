@@ -40,4 +40,5 @@ You need to register the output parameters:
    `Java.lang.String cannot be cast to java.sql.Timestamp`
 
 Workaround: use getString() or getObject() instead.     
-3- Using TVP to populate a table and sending null value in sql_variant is not supported and throws exception.
+3- Using TVP to populate a table and sending null value in sql_variant is not supported and throws exception.      
+`Inserting null value with column type sql_variant in TVP is not supported.`
