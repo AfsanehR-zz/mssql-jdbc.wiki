@@ -37,7 +37,9 @@ rs.getInt(1); //or rs.getString(1); or rs.getObject(1);
 
 ### Using stored procedures with sql_variant:   
 Having a stored procedure such as:     
-```String sql = "CREATE PROCEDURE " + inputProc + " @p0 sql_variant OUTPUT AS SELECT TOP 1 @p0=col1 FROM sampleTable ";``` 
+```
+String sql = "CREATE PROCEDURE " + inputProc + " @p0 sql_variant OUTPUT AS SELECT TOP 1 @p0=col1 FROM sampleTable ";
+``` 
     
 You need to register the output parameters:     
 ```
