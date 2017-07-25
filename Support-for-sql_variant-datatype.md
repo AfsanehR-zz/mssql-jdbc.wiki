@@ -39,6 +39,7 @@ You need to register the output parameters:
 1- If we are using TVP to populate a table with a datetime/smalldatetime/date value stored in sql_variant, calling getDateTime()/getSmallDateTime()/getDate() on resultset does not work and throws the following exception:     
    `Java.lang.String cannot be cast to java.sql.Timestamp`
 
-Workaround: use getString() or getObject() instead.     
+Workaround: use getString() or getObject() instead. 
+    
 3- Using TVP to populate a table and sending null value in sql_variant is not supported and throws exception.      
 `Inserting null value with column type sql_variant in TVP is not supported.`
