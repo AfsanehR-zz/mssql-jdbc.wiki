@@ -51,7 +51,7 @@ setEnablePrepareOnFirstPreparedStatementCall(boolean value)
 
 ## 2- Prepared Statement Metatada caching 
 As of 6.3.0-preview version, Microsoft JDBC driver for SQL Server supports prepared statement caching. 
-Prior to v6.3.0-preview, if one executes a query that has been already prepared and stored in the cache, calling the same query again will not result in preparing it. The driver will lookup the query in cache and find the handle and execute it with sp_execute . 
+Prior to v6.3.0-preview, if one executes a query that has been already prepared and stored in the cache, calling the same query again will not result in preparing it. Now, the driver will lookup the query in cache and find the handle and execute it with sp_execute . 
 
 For example:
 
