@@ -4,13 +4,13 @@ Two changes were implemented in the driver that enhance the performance which wi
 Since version 6.1.6-preview, an improvement in performance was implemented through minimizing server round trips to Sql Server. Previously, for every prepareStatement query, a call to unprepare was also sent.
 For example for a query like:
 ```
-   SQLServerPreparedStatement pstmt = (SQLServerPreparedStatement) connection.prepareStatement("insert into table1 
-   values(?)");
-   for (int i = 0; i < 5; i++) {
-     pstmt.setString(1, "hello");
-     pstmt.execute();
-     pstmt.close();
-   }
+SQLServerPreparedStatement pstmt = (SQLServerPreparedStatement) connection.prepareStatement("insert into table1 
+values(?)");
+for (int i = 0; i < 5; i++) {
+  pstmt.setString(1, "hello");
+  pstmt.execute();
+  pstmt.close();
+}
 ```
 
 Profiler would show the following output:
