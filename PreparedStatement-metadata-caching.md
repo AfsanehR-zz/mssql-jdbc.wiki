@@ -32,7 +32,7 @@ One more change introduced in 6.1.6-preview is that prior to this, driver would 
 ```
 declare @p1 int set @p1=1 exec sp_prepexec @p1 output,N'@P0 int',N'select * from table1 where col1 =@P0        ',0 select @p1
 ```
-Now, for the first execution of a prepared statement, driver will call sp_executesql and for the rest it will execute sp_prepexecute and will assign a handle to it. 
+Now, for the first execution of a prepared statement, driver will call sp_executesql and for the rest it will execute sp_prepexec and will assign a handle to it. 
 For example, for the same code above the profiler outputs this:
 
 ```
@@ -85,6 +85,7 @@ exec sp_prepexec @p1 output,N'@P0 int,@P1 nvarchar(4000),@P2 int',N'insert into 
 select @p1
 exec sp_execute 1,1,N'hello',3
 
+//The query has changed (table name), so it will result in another call of sp_executesql and then sp_prepexec
 exec sp_executesql N'insert into table2 values(@P0,@P1,@P2)                        ',N'@P0 int,@P1 nvarchar(4000),@P2 int',1,N'hello',3
 declare @p1 int
 set @p1=2
@@ -92,6 +93,7 @@ exec sp_prepexec @p1 output,N'@P0 int,@P1 nvarchar(4000),@P2 int',N'insert into 
 select @p1
 exec sp_execute 2,1,N'hello',3
 
+// The query is the same (The first one) so it will pick up from cache
 exec sp_execute 1,1,N'hello',3
 exec sp_execute 1,1,N'hello',3
 exec sp_execute 1,1,N'hello',3
