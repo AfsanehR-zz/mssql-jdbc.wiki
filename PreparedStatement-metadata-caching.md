@@ -1,8 +1,10 @@
 Two changes were implemented in the driver that enhance the performance which will discuss in here.
+
+## 1- Batching of unprepare for prepared statements 
 Since version 6.1.6-preview, an improvement in performance was implemented through minimizing server round trips to Sql Server. Previously, for every prepareStatement query, a call to unprepare was also sent.
 For example for a query like:
 ```
-   SQLServerPreparedStatement pstmt = (SQLServerPreparedStatement) connection.prepareStatement("insert into table 
+   SQLServerPreparedStatement pstmt = (SQLServerPreparedStatement) connection.prepareStatement("insert into table1 
    values(?)");
    for (int i = 0; i < 5; i++) {
      pstmt.setString(1, "hello");
@@ -13,24 +15,84 @@ For example for a query like:
 
 Profiler would show the following output:
 ```
-declare @p1 int set @p1=1 exec sp_prepexec @p1 output,N'@P0 int',N'select * from pstmtTable where col1 =@P0        ',0 select @p1
+declare @p1 int set @p1=1 exec sp_prepexec @p1 output,N'@P0 int',N'select * from table1 where col1 =@P0        ',0 select @p1
 exec sp_unprepare 1
-declare @p1 int set @p1=2 exec sp_prepexec @p1 output,N'@P0 int',N'select * from pstmtTable where col1 =@P0        ',0 select @p1
+declare @p1 int set @p1=2 exec sp_prepexec @p1 output,N'@P0 int',N'select * from table1 where col1 =@P0        ',0 select @p1
 exec sp_unprepare 2
 ...
 ```
 
 After version 6.1.6-preview and merging pr [#166](https://github.com/Microsoft/mssql-jdbc/issues/166), driver is batching unprepare queries up to the threshold `ServerPreparedStatementDiscardThreshold` which has default value of 10.
 
-Note: Users can change the default value by the following APIs:
+**Note:** Users can change the default value by the following method:
 
-One more 
+```setServerPreparedStatementDiscardThreshold(int value)```
 
+One more change introduced in 6.1.6-preview is that prior to this, driver would always call sp_prepexec. For example:
+```
+declare @p1 int set @p1=1 exec sp_prepexec @p1 output,N'@P0 int',N'select * from table1 where col1 =@P0        ',0 select @p1
+```
+Now, for the first execution of a prepared statement, driver will call sp_executesql and for the rest it will execute sp_prepexecute and will assign a handle to it. 
+For example, for the same code above the profiler outputs this:
+
+```
+exec sp_executesql N'select * from table1 where col1 =@P0        ',N'@P0 int',0
+declare @p1 int set @p1=1 exec sp_prepexec @p1 output,N'@P0 int',N'select * from table1 where col1 =@P0        ',1 select @p1
+exec sp_execute 1,1,N'hello',3
+exec sp_execute 1,1,N'hello',3
+exec sp_execute 1,1,N'hello',3
+```
+**Note:** Users can change this default behavior to the previous versions of always calling sp_prepexec by setting
+`enablePrepareOnFirstPreparedStatementCall` to true using the following method:
+
+```
+setEnablePrepareOnFirstPreparedStatementCall(boolean value)
+```
+
+## 2- Prepared Statement Metatada caching 
 As of 6.3.0-preview version, Microsoft JDBC driver for SQL Server supports prepared statement caching. 
-Prior to v6.3.0-preview, if one executes a query such as:
+Prior to v6.3.0-preview, if one executes a query that has been already prepared and stored in the cache, calling the same query again will not result in preparing it. The driver will lookup the query in cache and find the handle and execute it with sp_execute . 
 
-SQLServerPreparedStatement pstmt = (SQLServerPreparedStatement) connection.prepareStatement("insert into table values(?)");
-        for (int i = 0; i < 5; i++) {
+For example:
+
+```
+SQLServerPreparedStatement pstmt = (SQLServerPreparedStatement) connection.prepareStatement("insert into table1 values(?)");
+        for (int i = 0; i < 3; i++) {
             pstmt.setString(1, "hello");
             pstmt.execute();
 }
+
+ pstmt = (SQLServerPreparedStatement) connection.prepareStatement("insert into table2 values(?)");
+        for (int i = 0; i < 3; i++) {
+            pstmt.setString(1, "hello");
+            pstmt.execute();
+}
+
+ pstmt = (SQLServerPreparedStatement) connection.prepareStatement("insert into table1 values(?)");
+        for (int i = 0; i < 3; i++) {
+            pstmt.setString(1, "hello");
+            pstmt.execute();
+}
+```
+
+The result of profiler will look like this:
+
+```
+exec sp_executesql N'insert into table1 values(@P0,@P1,@P2)                        ',N'@P0 int,@P1 nvarchar(4000),@P2 int',1,N'hello',3
+declare @p1 int
+set @p1=1
+exec sp_prepexec @p1 output,N'@P0 int,@P1 nvarchar(4000),@P2 int',N'insert into table1 values(@P0,@P1,@P2)                        ',1,N'hello',3
+select @p1
+exec sp_execute 1,1,N'hello',3
+
+exec sp_executesql N'insert into table2 values(@P0,@P1,@P2)                        ',N'@P0 int,@P1 nvarchar(4000),@P2 int',1,N'hello',3
+declare @p1 int
+set @p1=2
+exec sp_prepexec @p1 output,N'@P0 int,@P1 nvarchar(4000),@P2 int',N'insert into table2 values(@P0,@P1,@P2)                        ',1,N'hello',3
+select @p1
+exec sp_execute 2,1,N'hello',3
+
+exec sp_execute 1,1,N'hello',3
+exec sp_execute 1,1,N'hello',3
+exec sp_execute 1,1,N'hello',3
+```
